@@ -63,7 +63,7 @@
 | 761 이하 | 초기화 버튼을 누른 채 전원 → **LOADER 모드** | super 1개 | [kyseong00 빌더](https://github.com/kyseong00/toss-front-lineageos-builder) |
 | **799** | 초기화 버튼 = **공장 초기화**로 바뀜 → 하단 접점 쇼트로 **MaskROM** 진입 | super, boot, vbmeta, uboot **4개** | [kei9327 빌더 `799`](https://github.com/kei9327/toss-front-lineageos-builder/tree/799) |
 
-799에서 예전 방식대로 초기화 버튼을 누르면 LOADER가 아니라 기기 초기화가 돌아갑니다. **799는 MaskROM이 사실상 유일한 진입 경로**라고 생각하면 됩니다.
+761보다 새 펌웨어에서는 초기화 버튼이 LOADER 진입이 아니라 기기 초기화로 동작한다고 알려져 있습니다(우리 799 기기에서는 버튼을 눌러 확인하지 않고 바로 MaskROM으로 진입했습니다). 그래서 799는 MaskROM으로 들어갑니다. MaskROM 진입 뒤 순정을 761로 내려서 기존 빌더를 쓰는 방법도 알려져 있지만(FLOVER124 가이드), 이 문서는 799 그대로 4개 이미지를 쓰는 방법만 다룹니다. 761과 799 사이 빌드(767 등)는 확인된 사례를 찾지 못했습니다.
 
 ---
 
@@ -90,7 +90,7 @@ RKDevTool이 중국어로 뜨면: 프로그램 종료 → `config.ini`의 `[Lang
 2. 기판에서 **`BOOT`** 와 **`VCC_1V8`** 표시가 있는 금색 원형 접점 두 개를 찾습니다(마이크로 5핀 포트 아래).
    - 일부 문서에는 `VCC_1V5`로 적혀 있습니다. 우리 기기 실물 표기는 **VCC_1V8**이었습니다. **기판에 적힌 글씨를 기준으로** 하세요.
 3. 마이크로 5핀으로 PC와 연결합니다.
-4. 핀셋으로 두 접점을 이은 **상태에서** 12V 전원을 꽂습니다.
+4. 핀셋으로 두 접점을 이은 **상태에서** 12V 전원을 꽂습니다. 전원은 USB-C 모양 포트, PC 통신은 마이크로 5핀 포트로 서로 다릅니다.
 5. RKDevTool 하단에 **`发现一个MASKROM设备`**(영문판: `Found One MASKROM Device`), 오른쪽 칸에 `MASKROM`이 뜨면 성공 → **즉시 핀셋을 뗍니다.**
 6. `LOADER`로 뜨거나 화면이 켜지면 실패입니다. 전원·USB를 모두 빼고 다시 시도합니다.
 
@@ -106,7 +106,7 @@ MaskROM 인식만으로는 저장장치를 읽을 수 없습니다.
 
 ## 6. STEP 3 — 순정 백업 (절대 생략 금지)
 
-`导出镜像`(ExportImage)에 Start/Count를 넣고 하나씩 읽습니다. 읽을 때마다 `Output` 폴더의 파일을 다른 이름으로 옮겨 둡니다. 단위는 512바이트 섹터입니다.
+`起始扇区`(Start)·`扇区数`(Count)에 값을 넣고 `导出镜像`(ExportImage)으로 하나씩 읽습니다. 읽을 때마다 `Output` 폴더의 파일을 다른 이름으로 옮겨 둡니다. 단위는 512바이트 섹터입니다.
 
 | 파일 | Start | Count | 크기 |
 |---|---|---|---|
@@ -142,11 +142,11 @@ Get-FileHash .\super_verify.img -Algorithm SHA256   # 같은 값으로 한 번 �
 1. https://github.com/kei9327/toss-front-lineageos-builder 접속 → 왼쪽 위 브랜치 선택을 **`799`** 로 바꿈 → `Code` → `Download ZIP`
    - 바로 받기: https://github.com/kei9327/toss-front-lineageos-builder/archive/refs/heads/799.zip
    - 기본 브랜치나 원본 kyseong00 빌더는 super 1개만 만들어서 **799에는 맞지 않습니다.**
-2. **영문 경로**에 압축 해제 (예: `D:\toss-builder`). 한글·공백 경로면 빌드가 멈춥니다. 빌드 드라이브 여유 25GiB 이상.
+2. **영문 경로**에 압축 해제 (예: `D:\toss-builder`). 경로에 한글 등 영문이 아닌 글자가 있으면 빌드가 멈춥니다(백업 폴더 이름은 한글이어도 됩니다). 빌드 드라이브 여유 25GiB 이상.
 3. 백업 6개(`super, boot, vbmeta, uboot, trust, bootchain`)를 `input\device799\`에 넣거나, 아무 폴더에 둔 채 4번에서 끌어다 놓습니다.
 4. `Build.bat` 더블클릭 → 백업 폴더를 창에 끌어다 놓고 Enter → Google 앱 개인 사용 조건에 `Y`
 5. 자동 진행 내용
-   - 첫 실행 때 파이썬 3.12와 빌드 도구(avb, mkbootimg, lpunpack/lpmake 등), LineageOS 18.1 GSI, GApps를 프로젝트 안 `.tools`에 받습니다. 따로 설치할 것 없습니다.
+   - 첫 실행 때 파이썬 3.12와 빌드 도구(avb, mkbootimg, lpunpack/lpmake 등)를 프로젝트 안 `.tools`에 받고, LineageOS 18.1 GSI(AndyYan 20240121 `arm64_bvS`)와 OpenGApps pico도 자동으로 받습니다. 따로 설치할 것 없습니다.
    - 백업이 **799 순정과 일치하는지** 검사합니다(boot·vbmeta·uboot·trust 해시, super 안 system·vendor·odm 구성). 다르면 멈춥니다. 0xCC 불량 백업도 여기서 걸립니다.
    - 이미지 생성 → 결과 검증
 6. 결과: `output\build799\`
@@ -171,12 +171,12 @@ Get-FileHash .\super_verify.img -Algorithm SHA256   # 같은 값으로 한 번 �
 
 ## 9. STEP 6 — 첫 부팅 전 userdata 지우기 (필수)
 
-순정 userdata가 남아 있으면 리니지OS가 데이터 영역을 쓰지 못해 부팅이 넘어가지 않습니다. 쓰기 직후 기기가 재부팅됐다면:
+이 빌더 구성은 userdata 암호화를 쓰지 않습니다. 순정에서 쓰던 userdata가 그대로 남아 있으면 부팅이 넘어가지 않으므로, 첫 부팅 전에 userdata만 지웁니다. 쓰기 직후 기기가 재부팅됐다면:
 
 1. 전원을 뺍니다.
 2. **4장처럼 다시 쇼트해서 MaskROM 진입** → 5장처럼 Loader를 RAM에 올리고 `ReadLBA: Enable` 확인
-3. `高级功能`에서 Start `0x005E5000`, Count `0x0173AFC0` 입력 (Dev Partition에서 userdata 값을 한 번 더 확인)
-4. **`擦除LBA`(EraseLBA)** 실행 → 성공 로그 확인
+3. `高级功能`에서 Start(`起始扇区`) `0x005E5000`, Count(`扇区数`) `0x0173AFC0` 입력 (Dev Partition에서 userdata 값을 한 번 더 확인)
+4. **`擦除扇区`(영문판 `EraseLBA`)** 실행 → 성공 로그 확인
 5. 전원을 다시 넣어 부팅. 첫 부팅은 오래 걸릴 수 있습니다.
 
 > ⚠️ 바로 옆의 **`擦除所有`(EraseAll)** 은 eMMC 전체(부트 영역 포함)를 지웁니다. 우리 작업 중 실제로 이게 눌려서 기기가 MaskROM 말고는 반응이 없어졌고, 6장에서 받아 둔 **bootchain과 파티션들을 원래 주소에 다시 써서** 살렸습니다. 백업이 없었다면 끝이었습니다.
@@ -199,10 +199,10 @@ Get-FileHash .\super_verify.img -Algorithm SHA256   # 같은 값으로 한 번 �
 | 한글 키보드 | 기본 키보드에 한글 없음 | 직접 겪음 · 한글 키보드 APK adb 설치 |
 | 무선 디버깅 | 개발자 옵션 무선 디버깅이 저절로 꺼짐 | 직접 겪음 · TCP 포트 고정으로 해결 (12장) |
 | USB 분리 시 adb 멈춤 | 케이블을 꽂았다 빼면 adbd가 멈춰 무선도 끊김 | 직접 겪음 · 재부팅으로 우회, 근본 해결 미정 |
-| 시간 | 날짜·시각이 실제와 다르게 표시 | 직접 겪음 · 추후 정리 |
+| 시간 | 날짜·시각이 실제와 다르게 표시 | 직접 겪음 · 수동 설정 |
 | 블루투스 | 잘 못 잡고, 2.4GHz 와이파이와 같이 쓰면 끊긴다는 보고 | 미확인 · 추후 정리 (갤러리에 순정 `audio.a2dp.default.so` 이식 + 설정 패치로 고친 사례) |
-| 설정 앱 | 첫 설정에서 멈추거나 반복된다는 보고 | `adb shell cmd package compile -f -m verify com.android.settings` |
-| 소리 | 설치 뒤 소리가 안 난다는 보고 | 우리 기기는 정상 |
+| 설정 앱 | 첫 설정에서 멈추거나 반복된다는 보고 | 우리 기기는 문제없음 · 보고된 해결 명령: `adb shell cmd package compile -f -m verify com.android.settings` |
+| 소리 | 설치 뒤 소리가 안 난다는 보고 | 우리 기기는 문제없음 |
 | Play 스토어 | 며칠 뒤 Play 프로텍트가 스토어를 막는다는 보고 | 앱은 adb 설치 |
 
 블루투스를 쓸 계획이면 순정 super 백업을 지우지 말고 보관하세요.
@@ -247,6 +247,8 @@ case " $* " in
 esac
 exit $rc
 ```
+> 이 스크립트는 줄바꿈이 **LF**여야 합니다. Windows에서 `git clone`으로 받으면 설정에 따라 CRLF로 바뀌어 기기에서 실행되지 않을 수 있습니다. 이 저장소는 `.gitattributes`로 LF를 고정해 두었고, `Code → Download ZIP`으로 받아도 됩니다.
+
 설치 (userdebug 빌드):
 ```sh
 adb root
@@ -287,7 +289,7 @@ adb shell "rm /system/bin/stty && cp /data/local/tmp/stty-wrapper.sh /system/bin
 ## 확인 환경
 - 기기: 토스 프론트 1.5 PLF02WH, 순정 빌드 799
 - 빌더: kei9327/toss-front-lineageos-builder `799` (커밋 276416f)
-- ROM: Phh GSI LineageOS 18.1 `lineage_arm64_bvS` (userdebug), toybox 0.8.3
+- ROM: AndyYan LineageOS 18.1 GSI 20240121 `arm64_bvS` (기기 표시 `lineage_arm64_bvS`, userdebug), toybox 0.8.3
 - 작업: 2026-12, Claude(Anthropic)와 함께 진행. 하드웨어 작업은 사람이, PC 원격 조작·스크립트·원인 분석은 Claude가 맡음
 
 ## 참고·감사
